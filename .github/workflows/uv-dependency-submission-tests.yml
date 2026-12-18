@@ -7,6 +7,8 @@ permissions:
   contents: read
 jobs:
   test:
+    # Fork pull requests never reach the self-hosted runners (CI-01).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: build-only
     timeout-minutes: 5
     steps:
