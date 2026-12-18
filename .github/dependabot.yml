@@ -5,6 +5,7 @@ updates:
   - package-ecosystem: github-actions
     directories:
       - "/"
+      - "/actions/uv-dependency-submission"
     schedule:
       interval: weekly
     groups:
