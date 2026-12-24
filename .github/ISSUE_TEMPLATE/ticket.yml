@@ -33,6 +33,13 @@ body:
       placeholder: "Two-way, Service"
     validations:
       required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: "What this ticket leaves alone, or None."
+    validations:
+      required: true
   - type: checkboxes
     id: public_safe
     attributes:
