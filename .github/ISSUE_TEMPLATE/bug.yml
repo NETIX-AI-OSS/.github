@@ -42,7 +42,7 @@ body:
       description: "Tickets that must finish first, or None."
       placeholder: "None"
     validations:
-      required: true
+      required: false
   - type: input
     id: merge_danger
     attributes:
@@ -57,7 +57,7 @@ body:
       label: Out of scope
       description: "What this ticket leaves alone, or None."
     validations:
-      required: true
+      required: false
   - type: checkboxes
     id: public_safe
     attributes:
