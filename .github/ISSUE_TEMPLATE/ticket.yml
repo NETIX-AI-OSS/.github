@@ -1,0 +1,51 @@
+name: Ticket
+description: One slice of work that fits in one pull request
+body:
+  - type: input
+    id: parent
+    attributes:
+      label: Parent
+      description: "Link to the spec this belongs to, or None."
+      placeholder: "#123"
+    validations:
+      required: true
+  - type: textarea
+    id: build
+    attributes:
+      label: What to build
+      description: "The behavior, in a few sentences. Not a list of files to edit."
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: "One checkbox per result, each with the command or test that proves it."
+      placeholder: |
+        - [ ] An empty name is rejected with a clear message. Proof: the form validation test
+    validations:
+      required: true
+  - type: input
+    id: blocked_by
+    attributes:
+      label: Blocked by
+      description: "Tickets that must finish first, or None."
+      placeholder: "#124"
+    validations:
+      required: true
+  - type: input
+    id: merge_danger
+    attributes:
+      label: Expected merge danger
+      description: "Can it be undone by a revert (Two-way or One-way), and who is affected if it is wrong?"
+      placeholder: "Two-way, Service"
+    validations:
+      required: true
+  - type: checkboxes
+    id: public_safe
+    attributes:
+      label: Public repository check
+      description: "Issues here can be read by anyone."
+      options:
+        - label: This issue contains no customer name, host name, credential or internal detail.
+          required: true

@@ -1,0 +1,60 @@
+name: Spec
+description: The agreed description of a change that is too big for one pull request
+labels: ["spec"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: "Who has the problem, and what does it cost them today? Give one real case. No solution here."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: "What can a named kind of user do afterwards that they cannot do now?"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: "What is included, what comes later, and what is not planned."
+      placeholder: |
+        Included:
+        Deferred:
+        Out of scope:
+    validations:
+      required: true
+  - type: textarea
+    id: cases
+    attributes:
+      label: Acceptance cases
+      description: "Concrete values and one required result each. Cover the normal case, missing data and no access."
+      placeholder: |
+        A01 Case: ...  Required result: ...
+    validations:
+      required: true
+  - type: textarea
+    id: doors
+    attributes:
+      label: One-way doors
+      description: "Anything a revert cannot restore, with its rollout order. Write None if there are none."
+    validations:
+      required: true
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Open decisions
+      description: "Each with an owner, a due point and a safe default. Write None if there are none."
+    validations:
+      required: true
+  - type: checkboxes
+    id: public_safe
+    attributes:
+      label: Public repository check
+      description: "Issues here can be read by anyone."
+      options:
+        - label: This issue contains no customer name, host name, credential or internal detail.
+          required: true

@@ -1,0 +1,53 @@
+name: Bug
+description: Something behaves differently from what it should
+labels: ["needs-triage"]
+body:
+  - type: textarea
+    id: happens
+    attributes:
+      label: What happens
+      description: "What you see, and what you expected instead."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduce
+      description: "Numbered steps from a known starting point, with the version or commit."
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: build
+    attributes:
+      label: What to build
+      description: "The behavior after the fix, if you know it."
+    validations:
+      required: false
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: "How anyone can tell it is fixed: a test, a command or a visible result."
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: false
+  - type: input
+    id: merge_danger
+    attributes:
+      label: Expected merge danger
+      description: "Can the fix be undone by a revert (Two-way or One-way), and who is affected if it is wrong?"
+      placeholder: "Two-way, Service"
+    validations:
+      required: false
+  - type: checkboxes
+    id: public_safe
+    attributes:
+      label: Public repository check
+      description: "Issues here can be read by anyone."
+      options:
+        - label: This issue contains no customer name, host name, credential or internal detail.
+          required: true
