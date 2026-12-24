@@ -39,7 +39,7 @@ It also holds the `uv-dependency-submission` action, which other repositories ca
 ## Cross-repo contracts
 - Every repository in the organization without its own version uses these files. Four repositories ship their own pull request template and are not affected by a change here; two of them also ship their own issue templates.
 - Callers of the action pin a commit. An input or output removed from `action.yml` breaks them when they move the pin, so say so in the pull request.
-- The other NETIX organization keeps its own copy of the templates. A change to the three sections or to the form fields belongs in both.
+- The other NETIX organization keeps its own copy of the templates. A change to the three sections or to the form fields belongs in both, except that the ticket form here has no Parent field: a ticket here must make sense from the code alone.
 
 ## Verify
 - `python3 -m unittest discover -s actions/uv-dependency-submission -v` the action's graph, identity and guard tests; mocked, never posts

@@ -1,19 +1,11 @@
 name: Ticket
 description: One slice of work that fits in one pull request
 body:
-  - type: input
-    id: parent
-    attributes:
-      label: Parent
-      description: "Link to the spec this belongs to, or None."
-      placeholder: "#123"
-    validations:
-      required: true
   - type: textarea
     id: build
     attributes:
       label: What to build
-      description: "The behavior, in a few sentences. Not a list of files to edit."
+      description: "The behavior, in a few sentences that make sense from the code alone. Not a list of files to edit."
     validations:
       required: true
   - type: textarea
