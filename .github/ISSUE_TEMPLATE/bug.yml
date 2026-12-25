@@ -36,11 +36,26 @@ body:
     validations:
       required: false
   - type: input
+    id: blocked_by
+    attributes:
+      label: Blocked by
+      description: "Tickets that must finish first, or None."
+      placeholder: "None"
+    validations:
+      required: false
+  - type: input
     id: merge_danger
     attributes:
       label: Expected merge danger
       description: "Can the fix be undone by a revert (Two-way or One-way), and who is affected if it is wrong?"
       placeholder: "Two-way, Service"
+    validations:
+      required: false
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: "What this ticket leaves alone, or None."
     validations:
       required: false
   - type: checkboxes
