@@ -71,7 +71,7 @@ The action is intended to live at the public
 reviewed **immutable commit**, not `main` or a moving tag. A public action can be
 used by private consumers without sharing a private actions repository. Each
 consumer's Actions allowlist must permit the shared action and the pinned
-checkout/setup-python/upload-artifact actions it uses; the initial data-service policy permits all actions.
+checkout/setup-python/upload-artifact actions it uses.
 
 ## Ongoing consumer callers
 
@@ -85,14 +85,14 @@ Thin consumer workflows should:
    Pending older jobs can be superseded; a stale active job must fail its SHA guard.
 3. Make this action the first and only step of its own job. It checks out the
    event's exact SHA without persisted credentials, which cleans the workspace, so
-   callers add no checkout. Give only the publishing job `contents: write`; all other jobs retain read access. Do not run
-   project install scripts or untrusted pull-request code with this permission.
+   callers add no checkout. Give only the publishing job `contents: write`; all
+   other jobs retain read access. Do not run project install scripts or untrusted
+   pull-request code with this permission.
 4. Call this action at an immutable reviewed SHA. Use the same detector and
    correlator for push, schedule and dispatch; do not create a matrix of snapshots.
-5. Immediately before a POST, the shared publisher revalidates the payload SHA/ref against
-   the live default branch, revalidate checkout HEAD, and verify the submitted
-   bytes are the generated payload. Reject a changed default branch or HEAD.
-   It submits only to the fixed GitHub API snapshot endpoint for that repository.
+5. Leave validation and submission to the publisher. It revalidates immediately
+   before the POST (see [Exact default-branch guards](#exact-default-branch-guards))
+   and submits only to the fixed GitHub API snapshot endpoint for that repository.
 6. Add no upload step. When `submit` is `'true'`, the action keeps the snapshot and
    its receipt as the artifact `netix-uv-lock-snapshot` for 7 days, even when the run
    fails. Monitor failed workflows and missed daily runs; keep native dependency
@@ -125,13 +125,10 @@ job to publish the current commit. Do not roll this out if those ongoing callers
 and failure monitoring are absent. Removing the workflow alone does not remove
 the higher-priority submitted snapshot; retirement needs an explicit migration.
 Deleting the last UV lock generates an empty replacement in the same stream,
-instead of leaving the last dependency set authoritative forever. Confirm empty
-replacement behavior and alert refresh in the first controlled rollout before
-expanding adoption.
+instead of leaving the last dependency set authoritative forever.
 
 The shared repository's CI only tests the generator/publisher with mocked API
-operations. It never submits a snapshot. Consumer callers are reviewed separately;
-no local one-off snapshots are submitted while establishing those workflows.
+operations. It never submits a snapshot.
 
 ## Local verification
 
@@ -139,14 +136,7 @@ no local one-off snapshots are submitted while establishing those workflows.
 python3 -m unittest discover -s actions/uv-dependency-submission -v
 ```
 
-Tests cover source identity collisions, pinned git provenance, direct/transitive
-and development/runtime overlap, explicit production groups, extras, platform
-version splits, graph cycles, merged nodes, conservative orphan handling, broken
-edges, unsupported formats/sources, trusted event/SHA/ref guards, nested lock
-paths, dirty/untracked-file exclusion and stable stream identity across runs.
-Publisher tests cover payload tampering, default-branch renames, new commits,
-untrusted events, missing tokens, a concurrent push during POST, receipt retention,
-lock deletion and redirect refusal. Tests never make a real API POST.
+Tests never make a real API POST.
 
 The generator is also exercised without uploads against real project locks.
 Full previews remain local audit artifacts and are not committed here.
