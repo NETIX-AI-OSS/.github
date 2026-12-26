@@ -71,7 +71,7 @@ The action is intended to live at the public
 reviewed **immutable commit**, not `main` or a moving tag. A public action can be
 used by private consumers without sharing a private actions repository. Each
 consumer's Actions allowlist must permit the shared action and the pinned
-checkout/setup-python actions; the initial data-service policy permits all actions.
+checkout/setup-python/upload-artifact actions it uses; the initial data-service policy permits all actions.
 
 ## Ongoing consumer callers
 
@@ -83,8 +83,9 @@ Thin consumer workflows should:
 2. Use a single repository-wide concurrency group `netix-uv-lock-default` with
    `cancel-in-progress: false`, a five-minute timeout and `runs-on: build-only`.
    Pending older jobs can be superseded; a stale active job must fail its SHA guard.
-3. Check out the event's exact SHA with credentials not persisted. Give only the
-   publishing job `contents: write`; all other jobs retain read access. Do not run
+3. Make this action the first and only step of its own job. It checks out the
+   event's exact SHA without persisted credentials, which cleans the workspace, so
+   callers add no checkout. Give only the publishing job `contents: write`; all other jobs retain read access. Do not run
    project install scripts or untrusted pull-request code with this permission.
 4. Call this action at an immutable reviewed SHA. Use the same detector and
    correlator for push, schedule and dispatch; do not create a matrix of snapshots.
@@ -92,9 +93,29 @@ Thin consumer workflows should:
    the live default branch, revalidate checkout HEAD, and verify the submitted
    bytes are the generated payload. Reject a changed default branch or HEAD.
    It submits only to the fixed GitHub API snapshot endpoint for that repository.
-6. Save the successful snapshot ID, source commit, manifest hashes and scan time
-   in a job summary/artifact. Monitor failed workflows and missed daily runs; keep native
-   dependency scanning enabled. Never dismiss alerts to simulate refresh.
+6. Add no upload step. When `submit` is `'true'`, the action keeps the snapshot and
+   its receipt as the artifact `netix-uv-lock-snapshot` for 7 days, even when the run
+   fails. Monitor failed workflows and missed daily runs; keep native dependency
+   scanning enabled. Never dismiss alerts to simulate refresh.
+
+The publishing job is then:
+
+```yaml
+jobs:
+  submit:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: build-only
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: NETIX-AI-OSS/.github/actions/uv-dependency-submission@<reviewed commit>
+        with:
+          submit: 'true'
+```
+
+When you move an older caller's pin to a commit with these steps, delete its own
+checkout and upload steps. Until then they are redundant but harmless.
 
 There is no atomic GitHub compare-and-submit endpoint. A push concurrent with the
 POST may briefly make a snapshot stale; serialized push jobs and the daily
