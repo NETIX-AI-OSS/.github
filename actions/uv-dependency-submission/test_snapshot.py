@@ -45,7 +45,7 @@ class IdentityTests(unittest.TestCase):
         )
 
     def test_pytorch_index_build_is_the_pypi_release(self):
-        for variant in ("cpu", "cu130"):
+        for variant in ("cpu", "cu130", "rocm6.4", "xpu"):
             for version in ("2.16.0", f"2.16.0+{variant}"):
                 with self.subTest(variant=variant, version=version):
                     source = {"registry": f"https://download.pytorch.org/whl/{variant}"}
@@ -60,12 +60,20 @@ class IdentityTests(unittest.TestCase):
         for name, registry in (
             ("numpy", "https://download.pytorch.org/whl/cpu"),
             ("torch", "https://download.pytorch.org/whl/nightly/cpu"),
+            ("torch", "https://download.pytorch.org/whl/rocm."),
+            ("torch", "https://download.pytorch.org/whl/rocm6..0"),
             ("torch", "https://download.pytorch.org.example/whl/cpu"),
         ):
             with self.subTest(name=name, registry=registry), self.assertRaises(ValueError):
                 snapshot.package_url(
                     {"name": name, "version": "1", "source": {"registry": registry}}
                 )
+
+    def test_pytorch_build_label_must_match_its_index(self):
+        source = {"registry": "https://download.pytorch.org/whl/cpu"}
+        for version in ("2.16.0+custom", "2.16.0+cu130", "+cpu"):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                snapshot.package_url({"name": "torch", "version": version, "source": source})
 
     def test_git_uses_commit_not_project_name_or_moving_tag(self):
         source = "https://github.com/NETIX-AI-OSS/envoy-pyauth.git?rev=v4.0.0#" + "a" * 40
