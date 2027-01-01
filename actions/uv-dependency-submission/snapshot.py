@@ -21,6 +21,9 @@ DETECTOR = {
 }
 # Changing this creates an independent snapshot stream; never include a run ID or version.
 CORRELATOR = "netix-uv-lock-default"
+# The PyTorch project's own index publishes the same releases as PyPI, one path per compute backend.
+PYTORCH_INDEX = re.compile(r"https://download\.pytorch\.org/whl/(cpu|cu[0-9]+|rocm[0-9.]+|xpu)")
+PYTORCH_PACKAGES = {"torch", "torchaudio", "torchvision"}
 
 
 def normalized(name):
@@ -41,7 +44,11 @@ def package_url(package):
     if not version:
         raise ValueError(f"Missing locked version: {name}")
     if set(source) == {"registry"}:
-        if source["registry"].rstrip("/") != "https://pypi.org/simple":
+        registry = source["registry"].rstrip("/")
+        if PYTORCH_INDEX.fullmatch(registry) and name in PYTORCH_PACKAGES:
+            # Advisories name the PyPI release, which has no +cpu or +cu130 build label.
+            return f"pkg:pypi/{name}@{encoded(version.partition('+')[0])}"
+        if registry != "https://pypi.org/simple":
             raise ValueError(f"Unsupported registry for {name}; review source identity explicitly")
         return f"pkg:pypi/{name}@{encoded(version)}"
     if set(source) == {"git"}:

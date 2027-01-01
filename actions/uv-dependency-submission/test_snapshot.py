@@ -44,6 +44,29 @@ class IdentityTests(unittest.TestCase):
             "pkg:pypi/my-package-name@1.0%2Blocal",
         )
 
+    def test_pytorch_index_build_is_the_pypi_release(self):
+        for variant in ("cpu", "cu130"):
+            for version in ("2.16.0", f"2.16.0+{variant}"):
+                with self.subTest(variant=variant, version=version):
+                    source = {"registry": f"https://download.pytorch.org/whl/{variant}"}
+                    self.assertEqual(
+                        snapshot.package_url(
+                            {"name": "torch", "version": version, "source": source}
+                        ),
+                        "pkg:pypi/torch@2.16.0",
+                    )
+
+    def test_pytorch_index_is_trusted_only_for_its_own_packages(self):
+        for name, registry in (
+            ("numpy", "https://download.pytorch.org/whl/cpu"),
+            ("torch", "https://download.pytorch.org/whl/nightly/cpu"),
+            ("torch", "https://download.pytorch.org.example/whl/cpu"),
+        ):
+            with self.subTest(name=name, registry=registry), self.assertRaises(ValueError):
+                snapshot.package_url(
+                    {"name": name, "version": "1", "source": {"registry": registry}}
+                )
+
     def test_git_uses_commit_not_project_name_or_moving_tag(self):
         source = "https://github.com/NETIX-AI-OSS/envoy-pyauth.git?rev=v4.0.0#" + "a" * 40
         self.assertEqual(
@@ -90,6 +113,27 @@ class IdentityTests(unittest.TestCase):
 
 
 class GraphTests(unittest.TestCase):
+    def test_cpu_and_pypi_torch_builds_merge_into_one_release(self):
+        cpu = package("torch", "2.16.0+cpu", 'dependencies = [{ name = "cpu-child" }]').replace(
+            "https://pypi.org/simple", "https://download.pytorch.org/whl/cpu"
+        )
+        text = (
+            ROOT
+            + """[package.dev-dependencies]
+ci = [{ name = "torch", version = "2.16.0+cpu" }]
+ml = [{ name = "torch", version = "2.16.0" }]
+"""
+            + cpu
+            + package("torch", "2.16.0", 'dependencies = [{ name = "gpu-child" }]')
+            + package("cpu-child")
+            + package("gpu-child")
+        )
+        torch = resolved(text, ("ml",))["pkg:pypi/torch@2.16.0"]
+        self.assertEqual(torch["scope"], "runtime")
+        self.assertEqual(
+            torch["dependencies"], ["pkg:pypi/cpu-child@1", "pkg:pypi/gpu-child@1"]
+        )
+
     def test_direct_transitive_and_dev_runtime_overlap(self):
         text = (
             ROOT

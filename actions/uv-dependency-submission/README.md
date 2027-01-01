@@ -8,7 +8,7 @@ publishing; adopting only a one-off snapshot is unsafe because
 
 Python 3.11+ and git are sufficient. There is no dependency installation, UV
 resolution, project import, model download, or build execution. The composite
-action selects Python 3.13 and must run on a `build-only` caller job.
+action selects Python 3.15 and must run on a `build-only` caller job.
 
 ## Payload identity and completeness
 
@@ -21,6 +21,7 @@ objects at the validated commit.
 | Locked source | Package identity |
 | --- | --- |
 | `https://pypi.org/simple` | `pkg:pypi/normalized-name@locked-version` |
+| `https://download.pytorch.org/whl/<backend>`, for `torch`, `torchaudio` and `torchvision` only | `pkg:pypi/normalized-name@release`, without the build label such as `+cpu` |
 | GitHub HTTPS git source | `pkg:github/owner/repository@full-locked-commit`, preserving a subdirectory |
 | Direct HTTPS wheel/archive | `pkg:generic/name@version?download_url=exact-encoded-url` |
 | Local workspace project | Traversed as a root, not misrepresented as a published package |
